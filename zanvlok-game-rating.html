@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZANVLOK — Game Rating</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#141414;--line:#303030;--muted:#aaa;--white:#f5f5f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+main{width:min(680px,100%)}
+header{text-align:center;margin-bottom:30px}
+h1{font-size:clamp(2.5rem,9vw,4.5rem);letter-spacing:.16em;margin:0;font-weight:700}
+header p{color:var(--muted);letter-spacing:.28em;font-size:.78rem;margin:10px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,4vw,30px)}
+label{display:block;font-size:.78rem;letter-spacing:.12em;color:#ccc;margin:18px 0 8px}
+input,textarea,select{width:100%;background:#090909;color:var(--white);border:1px solid #444;border-radius:9px;padding:13px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+.rating{display:flex;align-items:center;gap:16px}
+input[type=range]{padding:0;accent-color:white}
+#score{font-size:2rem;font-weight:700;min-width:90px;text-align:right}
+button{width:100%;border:0;border-radius:9px;background:#f5f5f5;color:#080808;font-weight:700;letter-spacing:.12em;padding:15px;margin-top:22px;cursor:pointer}
+button.secondary{background:#292929;color:#fff;border:1px solid #444;margin-top:10px}
+h2{font-size:1rem;letter-spacing:.14em;margin:28px 0 12px}
+.entry{border-top:1px solid var(--line);padding:14px 0}
+.entry strong{display:block;font-size:1rem}
+.entry span{color:#ddd;font-weight:700}
+.entry p{color:var(--muted);margin:7px 0 0;white-space:pre-wrap}
+.empty{color:var(--muted);font-size:.9rem}
+footer{text-align:center;color:#666;font-size:.72rem;letter-spacing:.16em;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>ZANVLOK</h1><p>GAME RATING SYSTEM</p></header>
+<section class="panel">
+<label for="game">NOME DO JOGO</label>
+<input id="game" maxlength="70" placeholder="Digite o nome do jogo">
+<label for="rating">SUA NOTA</label>
+<div class="rating"><input id="rating" type="range" min="0" max="10" step="0.5" value="8.5"><div id="score">8,5/10</div></div>
+<label for="comment">COMENTÁRIO</label>
+<textarea id="comment" maxlength="300" placeholder="O que você achou do jogo?"></textarea>
+<button id="save">REGISTRAR AVALIAÇÃO</button>
+<h2>AVALIAÇÕES REGISTRADAS</h2>
+<div id="list"><p class="empty">Nenhuma avaliação ainda.</p></div>
+<button class="secondary" id="clear">LIMPAR AVALIAÇÕES</button>
+</section>
+<footer>ZANVLOK • GAME REVIEWS</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key='zanvlok-game-ratings';
+let entries=[];
+try{entries=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){entries=[]}
+function draw(){
+ $('list').innerHTML='';
+ if(!entries.length){$('list').innerHTML='<p class="empty">Nenhuma avaliação ainda.</p>';return}
+ entries.forEach(item=>{
+  const div=document.createElement('div');div.className='entry';
+  const title=document.createElement('strong');title.textContent=item.game;
+  const score=document.createElement('span');score.textContent=item.score+'/10';
+  const note=document.createElement('p');note.textContent=item.comment||'Sem comentário.';
+  div.append(title,score,note);$('list').append(div);
+ });
+}
+$('rating').addEventListener('input',()=>{$('score').textContent=Number($('rating').value).toLocaleString('pt-BR')+'/10'});
+$('save').addEventListener('click',()=>{
+ const game=$('game').value.trim();if(!game){$('game').focus();return}
+ entries.unshift({game,score:Number($('rating').value).toLocaleString('pt-BR'),comment:$('comment').value.trim()});
+ try{localStorage.setItem(key,JSON.stringify(entries))}catch(e){}
+ $('game').value='';$('comment').value='';draw();
+});
+$('clear').addEventListener('click',()=>{if(confirm('Apagar todas as avaliações?')){entries=[];try{localStorage.removeItem(key)}catch(e){}draw()}});
+draw();
+</script>
+</body>
+</html>
