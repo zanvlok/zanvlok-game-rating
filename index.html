@@ -67,7 +67,9 @@ button{font:inherit}
     <h2>REGISTRAR AVALIAÇÃO</h2>
     <label for="gameName">Nome do jogo</label>
     <input id="gameName" type="text" maxlength="70" placeholder="Ex.: Resident Evil 4">
-    <label for="gameImage">Imagem ou capa (opcional)</label>
+    <label for="gameImageUrl">Endereço da imagem (para usar no PS5)</label>
+    <input id="gameImageUrl" type="text" placeholder="Cole aqui o link direto da capa">
+    <label for="gameImage">Ou enviar imagem (celular/computador)</label>
     <input id="gameImage" type="file" accept="image/*">
     <label for="gameScore">Nota: <strong id="scoreValue">8.5</strong>/10</label>
     <input id="gameScore" type="range" min="0" max="10" step=".1" value="8.5">
@@ -86,7 +88,12 @@ button{font:inherit}
   <div class="panel">
     <h2>ZANVLOK TIER LIST</h2>
     <p class="tier-help">Adicione imagens dos jogos e arraste cada capa para a categoria desejada. Você pode mover as imagens entre as categorias e reorganizá-las.</p>
-    <label for="tierImages">Adicionar imagens dos jogos</label>
+    <label for="tierImageName">Nome do jogo</label>
+    <input id="tierImageName" type="text" maxlength="70" placeholder="Ex.: GTA V">
+    <label for="tierImageUrl">Endereço da imagem (para usar no PS5)</label>
+    <input id="tierImageUrl" type="text" placeholder="Cole aqui o link direto da capa">
+    <button class="primary" id="addTierUrl">ADICIONAR CAPA PELO LINK</button>
+    <label for="tierImages">Ou enviar imagens (celular/computador)</label>
     <input id="tierImages" type="file" accept="image/*" multiple>
     <div class="muted">As imagens e a classificação ficam salvas neste navegador/dispositivo.</div>
     <div class="actions">
@@ -120,17 +127,19 @@ document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>
 
 let ratings=read("zanvlok_ratings");
 let ratingImage="";
+$("gameImageUrl").addEventListener("input",()=>{ratingImage=$("gameImageUrl").value.trim();});
 $("gameScore").addEventListener("input",()=> $("scoreValue").textContent=Number($("gameScore").value).toFixed(1));
 $("gameImage").addEventListener("change",async e=>{
   const file=e.target.files[0]; if(!file)return;
-  ratingImage=await fileToData(file);
+  try { ratingImage=await fileToData(file); $("gameImageUrl").value=""; }
+  catch { alert("Não foi possível carregar essa imagem."); }
 });
 $("addRating").addEventListener("click",()=>{
   const name=$("gameName").value.trim();
   if(!name){alert("Digite o nome do jogo.");return;}
   ratings.unshift({id:Date.now(),name,score:Number($("gameScore").value),comment:$("gameComment").value.trim(),image:ratingImage});
   save("zanvlok_ratings",ratings); renderRatings();
-  $("gameName").value="";$("gameComment").value="";$("gameImage").value="";ratingImage="";$("gameScore").value=8.5;$("scoreValue").textContent="8.5";
+  $("gameName").value="";$("gameComment").value="";$("gameImage").value="";$("gameImageUrl").value="";ratingImage="";$("gameScore").value=8.5;$("scoreValue").textContent="8.5";
 });
 $("clearRatings").addEventListener("click",()=>{
   if(confirm("Tem certeza que deseja apagar todas as avaliações?")){ratings=[];save("zanvlok_ratings",ratings);renderRatings();}
@@ -171,6 +180,14 @@ function renderTier(){
     target.append(tile);enablePointerDrag(tile);
   });
 }
+$("addTierUrl").addEventListener("click",()=>{
+  const name=$("tierImageName").value.trim();
+  const url=$("tierImageUrl").value.trim();
+  if(!name){alert("Digite o nome do jogo.");return;}
+  if(!/^https?:\\/\\//i.test(url)){alert("Cole um endereço de imagem que comece com http:// ou https://");return;}
+  tierItems.push({id:"url-"+Date.now()+"-"+Math.random().toString(16).slice(2),name,image:url,tier:""});
+  saveTier();renderTier();$("tierImageName").value="";$("tierImageUrl").value="";
+});
 $("tierImages").addEventListener("change",async e=>{
   for(const file of [...e.target.files]){
     try{const image=await fileToData(file);tierItems.push({id:"img-"+Date.now()+"-"+Math.random().toString(16).slice(2),name:file.name.replace(/\.[^.]+$/,""),image,tier:""});}
