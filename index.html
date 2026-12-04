@@ -184,7 +184,7 @@ $("addTierUrl").addEventListener("click",()=>{
   const name=$("tierImageName").value.trim();
   const url=$("tierImageUrl").value.trim();
   if(!name){alert("Digite o nome do jogo.");return;}
-  if(!/^https?:\\/\\//i.test(url)){alert("Cole um endereço de imagem que comece com http:// ou https://");return;}
+  if(!/^https?:\/\//i.test(url)){alert("Cole um endereço de imagem que comece com http:// ou https://");return;}
   tierItems.push({id:"url-"+Date.now()+"-"+Math.random().toString(16).slice(2),name,image:url,tier:""});
   saveTier();renderTier();$("tierImageName").value="";$("tierImageUrl").value="";
 });
